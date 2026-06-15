@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0D0D12">
+<title>SEZA OS</title>
+<style>
+/* ===== CORE SYSTEM ===== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0D0D12;color:#E8E8F0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px}
+input,textarea,button{font-family:inherit;font-size:inherit;color:inherit;border:none;outline:none;background:transparent}
+button{cursor:pointer;-webkit-appearance:none}
+
+/* ===== LAYOUT ===== */
+.app-shell{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column}
+.top-bar{height:56px;background:rgba(13,13,18,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(196,163,90,0.1);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100;flex-shrink:0}
+.top-bar .brand{font-weight:900;font-size:20px;letter-spacing:4px;color:#C4A35A;text-shadow:0 0 20px rgba(196,163,90,0.3)}
+.top-bar .sys-info{display:flex;align-items:center;gap:14px;font-family:'Courier New',monospace;font-size:11px;color:#8A8A9E}
+.main-stage{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 12px 90px;position:relative}
+.main-stage::-webkit-scrollbar{width:0}
+
+/* ===== GLASS CARDS ===== */
+.glass{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
+.glass::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:rgba(196,163,90,0.15)}
+.glass-title{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:#8A8A9E;margin-bottom:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.glass-title::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.04)}
+
+/* ===== HUD BARS ===== */
+.hud-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.hud-label{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#8A8A9E;width:28px}
+.hud-track{flex:1;height:10px;background:rgba(255,255,255,0.04);border-radius:5px;overflow:hidden;position:relative}
+.hud-fill{height:100%;border-radius:5px;transition:width 0.6s ease;position:relative}
+.hud-fill::after{content:'';position:absolute;top:0;right:0;bottom:0;width:20px;background:rgba(255,255,255,0.1);border-radius:0 5px 5px 0}
+.hud-hp{background:#E85D5D}
+.hud-mp{background:#5D8AE8}
+.hud-xp{background:#C4A35A}
+.hud-val{font-family:'Courier New',monospace;font-size:11px;color:#E8E8F0;min-width:70px;text-align:right}
+
+/* ===== 10-SEGMENT BARS ===== */
+.seg-box{margin:8px 0}
+.seg-label{display:flex;justify-content:space-between;font-size:10px;color:#8A8A9E;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.seg-track{display:flex;gap:2px}
+.seg{flex:1;height:16px;background:rgba(255,255,255,0.04);border-radius:3px;transition:all 0.3s;position:relative}
+.seg.on{background:rgba(196,163,90,0.25);border:1px solid rgba(196,163,90,0.4)}
+.seg.on::after{content:'';position:absolute;inset:2px;background:#C4A35A;border-radius:1px}
+
+/* ===== RADAR ===== */
+.radar-container{text-align:center;padding:10px 0}
+#radarSvg{width:260px;height:220px}
+
+/* ===== GRID STATS ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.stat-cell{text-align:center;padding:14px 8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:14px}
+.stat-cell .num{font-family:'Courier New',monospace;font-size:22px;font-weight:700;color:#C4A35A}
+.stat-cell .lab{font-size:9px;color:#5A5A6E;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+
+/* ===== MOOD ===== */
+.mood-grid{display:flex;gap:6px;justify-content:center}
+.mood-chip{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);font-size:20px;transition:all 0.2s}
+.mood-chip.on{background:rgba(196,163,90,0.15);border-color:rgba(196,163,90,0.4);transform:scale(1.1)}
+
+/* ===== MARKET ===== */
+.market-flow{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.market-flow::-webkit-scrollbar{display:none}
+.mkt-card{flex:0 0 auto;padding:12px 16px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:14px;min-width:130px}
+.mkt-card .sym{font-size:9px;color:#5A5A6E;text-transform:uppercase;letter-spacing:1px}
+.mkt-card .pr{font-family:'Courier New',monospace;font-size:16px;color:#E8E8F0;margin-top:2px}
+.mkt-card .ch{font-size:10px;color:#7BA88B;margin-top:2px}
+
+/* ===== TIMELINE ===== */
+.time-line{position:relative;padding-left:20px}
+.time-line::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:rgba(196,163,90,0.2)}
+.tl-node{position:relative;margin-bottom:8px;padding:10px 12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:12px}
+.tl-node.live{border-color:rgba(196,163,90,0.3);background:rgba(196,163,90,0.05)}
+.tl-node .pin{position:absolute;left:-18px;top:12px;width:8px;height:8px;border-radius:50%;background:#5A5A6E;border:2px solid #0D0D12}
+.tl-node.live .pin{background:#C4A35A}
+.tl-node .tm{font-family:'Courier New',monospace;font-size:10px;color:#8A8A9E}
+.tl-node .tx{font-size:12px;color:#E8E8F0;margin-top:2px}
+.tl-node .tg{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:4px;font-size:8px;text-transform:uppercase;letter-spacing:1px;background:rgba(255,255,255,0.03);color:#8A8A9E}
+
+/* ===== POMODORO ===== */
+.pomo-ring{width:180px;height:180px;border-radius:50%;border:3px solid rgba(196,163,90,0.2);display:flex;align-items:center;justify-content:center;margin:20px auto;position:relative}
+.pomo-ring::before{content:'';position:absolute;inset:-3px;border-radius:50%;border:3px solid transparent;border-top-color:#C4A35A;animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pomo-time{font-family:'Courier New',monospace;font-size:42px;color:#C4A35A;letter-spacing:2px}
+.pomo-opts{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.pomo-opt{padding:8px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);color:#8A8A9E;font-size:11px;font-weight:700}
+.pomo-opt.sel{background:rgba(196,163,90,0.15);border-color:rgba(196,163,90,0.3);color:#C4A35A}
+
+/* ===== BOSS ===== */
+.boss-zone{border:1px solid rgba(232,93,93,0.2);background:rgba(232,93,93,0.03)}
+.boss-zone .glass-title{color:#E85D5D}
+.boss-track{height:14px;background:rgba(255,255,255,0.04);border-radius:7px;overflow:hidden;margin:10px 0}
+.boss-track .fill{height:100%;background:#E85D5D;border-radius:7px;transition:width 0.5s}
+
+/* ===== CHAT ===== */
+.chat-bubble{margin-bottom:8px;padding:10px 14px;border-radius:14px;max-width:85%;font-size:13px;line-height:1.4}
+.chat-bubble.me{margin-left:auto;background:rgba(93,138,232,0.12);border:1px solid rgba(93,138,232,0.2)}
+.chat-bubble.ai{background:rgba(196,163,90,0.08);border:1px solid rgba(196,163,90,0.15)}
+.chat-box{height:260px;overflow-y:auto;padding:10px;background:rgba(255,255,255,0.01);border-radius:16px;border:1px solid rgba(255,255,255,0.04);margin-bottom:10px}
+
+/* ===== TASKS ===== */
+.chk-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.chk-row:last-child{border:none}
+.chk-box{width:18px;height:18px;border:2px solid rgba(255,255,255,0.12);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chk-box.yes{background:#7BA88B;border-color:#7BA88B;color:#0D0D12;font-size:12px;font-weight:800}
+.chk-txt{flex:1;font-size:13px}
+.chk-txt.yes{text-decoration:line-through;color:#5A5A6E}
+.chk-reward{font-family:'Courier New',monospace;font-size:10px;color:#C4A35A}
+
+/* ===== BOOKS ===== */
+.book-row{display:flex;gap:10px;align-items:center;padding:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:12px;margin-bottom:8px}
+.book-thumb{width:40px;height:56px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.book-deets{flex:1}
+.book-deets .bt{font-size:13px;font-weight:700}
+.book-deets .bm{font-size:10px;color:#8A8A9E;margin-top:2px}
+.book-track{height:3px;background:rgba(255,255,255,0.04);border-radius:2px;margin-top:6px;overflow:hidden}
+.book-track .fill{height:100%}
+
+/* ===== SKILLS ===== */
+.skill-block{padding:14px;margin-bottom:10px}
+.skill-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.skill-top .nm{font-size:13px;font-weight:700}
+.skill-top .lv{font-family:'Courier New',monospace;font-size:11px;color:#C4A35A}
+.skill-track{height:5px;background:rgba(255,255,255,0.04);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.skill-track .fill{height:100%;background:#C4A35A;border-radius:3px}
+
+/* ===== WATER ===== */
+.water-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.water-cell{aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:22px;transition:all 0.2s}
+.water-cell.yes{background:rgba(93,138,232,0.15);border-color:rgba(93,138,232,0.3);color:#5D8AE8}
+
+/* ===== SKIN ===== */
+.skin-flow{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.skin-flow::-webkit-scrollbar{display:none}
+.skin-chip{flex:0 0 auto;padding:10px 12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:12px;text-align:center;min-width:72px}
+.skin-chip.yes{background:rgba(123,168,139,0.1);border-color:rgba(123,168,139,0.25)}
+.skin-chip .ic{font-size:18px;margin-bottom:3px}
+.skin-chip .nm{font-size:9px;color:#8A8A9E;text-transform:uppercase;letter-spacing:1px}
+
+/* ===== BADGES ===== */
+.badge-wall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.badge-cell{padding:16px 6px;text-align:center;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:14px}
+.badge-cell .ic{font-size:26px;margin-bottom:6px;filter:grayscale(100%);opacity:0.4}
+.badge-cell.on .ic{filter:grayscale(0);opacity:1}
+.badge-cell .nm{font-size:9px;color:#5A5A6E;text-transform:uppercase;letter-spacing:1px}
+.badge-cell.on .nm{color:#C4A35A}
+
+/* ===== STREAK ===== */
+.streak-core{text-align:center;padding:24px}
+.streak-core .flame{font-size:56px;margin-bottom:8px}
+.streak-core .num{font-family:'Courier New',monospace;font-size:40px;color:#C4A35A;font-weight:700}
+.streak-core .sub{font-size:10px;color:#8A8A9E;text-transform:uppercase;letter-spacing:2px;margin-top:4px}
+
+/* ===== QUESTS ===== */
+.quest-block{padding:12px;margin-bottom:8px;border-left:3px solid}
+.quest-block.r-e{border-left-color:#5A5A6E}
+.quest-block.r-d{border-left-color:#8A8A9E}
+.quest-block.r-c{border-left-color:#5D8AE8}
+.quest-block.r-b{border-left-color:#9B7EBD}
+.quest-block.r-a{border-left-color:#C4A35A}
+.quest-block.r-s{border-left-color:#E85D5D}
+.quest-block .q-nm{font-size:13px;font-weight:700}
+.quest-block .q-rk{font-size:10px;color:#8A8A9E;margin-top:2px}
+.quest-block .q-xp{font-size:11px;color:#C4A35A;font-family:'Courier New',monospace;margin-top:4px}
+
+/* ===== SUBLIMINAL ===== */
+.sub-box{height:100px;background:#000;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:16px;font-weight:700;color:#C4A35A;animation:subPulse 2s infinite;margin:10px 0}
+@keyframes subPulse{0%,100%{opacity:1}50%{opacity:0.25}}
+
+/* ===== CONV ===== */
+.conv-ring{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 6px;transition:all 0.3s}
+.conv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.conv-cell{text-align:center;padding:14px}
+
+/* ===== GHOST ===== */
+#ghostLayer{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#13131a;display:none;flex-direction:column;align-items:center;justify-content:center}
+#ghostLayer.on{display:flex}
+#ghostLayer .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:20px;width:100%;max-width:280px}
+#ghostLayer .calc-key{padding:18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;color:#E8E8F0;font-size:20px;text-align:center;font-weight:600}
+#ghostLayer .calc-screen{width:100%;max-width:280px;padding:18px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;color:#E8E8F0;font-family:'Courier New',monospace;font-size:28px;text-align:right;margin-bottom:16px}
+
+/* ===== MIC ===== */
+.mic-orb{position:fixed;bottom:76px;right:16px;z-index:90;width:48px;height:48px;border-radius:50%;background:rgba(196,163,90,0.15);border:1px solid rgba(196,163,90,0.3);color:#C4A35A;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all 0.3s}
+
+/* ===== NAV ===== */
+.dock{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(13,13,18,0.98);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));overflow-x:auto}
+.dock-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 1px;background:transparent;border:none;color:#5A5A6E;font-size:8px;letter-spacing:0.5px;text-transform:uppercase;transition:color 0.2s;min-width:0;white-space:nowrap}
+.dock-btn .ic{font-size:18px;line-height:1}
+.dock-btn.on{color:#C4A35A}
+
+/* ===== TOAST ===== */
+.toast-msg{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:200;background:rgba(196,163,90,0.12);border:1px solid rgba(196,163,90,0.25);color:#C4A35A;padding:10px 24px;border-radius:12px;font-size:12px;font-weight:700;letter-spacing:1px;opacity:0;transition:all 0.3s;pointer-events:none;text-transform:uppercase}
+.toast-msg.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== OVERLAY ===== */
+.xp-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.85);z-index:200;background:rgba(13,13,18,0.96);border:1px solid rgba(196,163,90,0.25);border-radius:20px;padding:28px 40px;text-align:center;opacity:0;pointer-events:none;transition:all 0.3s}
+.xp-pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.xp-pop .ti{color:#C4A35A;font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px}
+.xp-pop .bo{color:#8A8A9E;font-size:12px}
+
+/* ===== FLASHCARD ===== */
+.card-flip{perspective:800px;height:130px;margin:10px 0}
+.card-flip .in{width:100%;height:100%;position:relative;transition:transform 0.5s;transform-style:preserve-3d}
+.card-flip.flipped .in{transform:rotateY(180deg)}
+.card-flip .f,.card-flip .b{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-size:15px;font-weight:700}
+.card-flip .f{background:rgba(196,163,90,0.08);border:1px solid rgba(196,163,90,0.15);color:#C4A35A}
+.card-flip .b{background:rgba(123,168,139,0.08);border:1px solid rgba(123,168,139,0.15);color:#7BA88B;transform:rotateY(180deg)}
+
+/* ===== EMPTY ===== */
+.void{text-align:center;padding:24px;color:#5A5A6E;font-size:12px}
+.void .ic{font-size:36px;margin-bottom:8px;opacity:0.4}
+
+/* ===== READER LEVEL ===== */
+.rlvl{display:inline-block;padding:3px 10px;background:rgba(155,126,189,0.12);border:1px solid rgba(155,126,189,0.25);border-radius:16px;color:#9B7EBD;font-size:9px;letter-spacing:1px;text-transform:uppercase;font-weight:800}
+
+/* ===== INPUTS ===== */
+.inp{width:100%;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);color:#E8E8F0;font-size:13px;margin-bottom:8px}
+.inp:focus{border-color:rgba(196,163,90,0.3)}
+.txta{width:100%;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);color:#E8E8F0;font-size:13px;min-height:80px;resize:vertical;margin-bottom:8px}
+
+/* ===== HERO ===== */
+.hero-strip{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.hero-av{width:52px;height:52px;background:rgba(196,163,90,0.1);border:1px solid rgba(196,163,90,0.2);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.hero-meta{flex:1}
+.hero-meta .nm{font-size:18px;font-weight:800;letter-spacing:1px}
+.hero-meta .rl{font-size:10px;color:#8A8A9E;text-transform:uppercase;letter-spacing:2px;margin-top:2px}
+.lvl-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(196,163,90,0.12);border:1px solid rgba(196,163,90,0.25);border-radius:20px;color:#C4A35A;font-size:11px;font-weight:800;letter-spacing:1px}
+
+/* ===== RESPONSIVE ===== */
+@media(min-width:768px){.main-stage{padding:12px 20% 90px}}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+<!-- TOP BAR -->
+<div class="top-bar" id="topBar">
+<div class="brand">SEZA</div>
+<div class="sys-info">
+<span id="sysClock">22:07</span>
+<span id="sysBatt">9%</span>
+<div style="width:16px;height:7px;border:1px solid rgba(255,255,255,0.2);border-radius:2px;padding:1px"><div id="sysBattBar" style="width:9%;height:100%;background:#E85D5D;border-radius:1px"></div></div>
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-msg" id="toastMsg"></div>
+<div class="xp-pop" id="xpPop">
+<div class="ti">Stats Updated</div>
+<div class="bo" id="xpPopTxt">Physical +1</div>
+</div>
+
+<!-- MAIN STAGE -->
+<div class="main-stage" id="mainStage">
+
+<!-- ==================== HOME ==================== -->
+<div class="page-view" id="viewHome">
+
+<div class="glass">
+<div class="hero-strip">
+<div class="hero-av">&#128104;</div>
+<div class="hero-meta">
+<div class="nm">SEZA</div>
+<div class="rl">Polymath in Training</div>
+</div>
+<div class="lvl-pill">&#11088; LVL <span id="hLvl">1</span></div>
+</div>
+<div class="hud-row"><span class="hud-label">HP</span><div class="hud-track"><div class="hud-fill hud-hp" id="hHpBar" style="width:100%"></div></div><span class="hud-val"><span id="hHp">100</span>/<span id="hMaxHp">100</span></span></div>
+<div class="hud-row"><span class="hud-label">MP</span><div class="hud-track"><div class="hud-fill hud-mp" id="hMpBar" style="width:100%"></div></div><span class="hud-val"><span id="hMp">100</span>/<span id="hMaxMp">100</span></span></div>
+<div class="hud-row"><span class="hud-label">XP</span><div class="hud-track"><div class="hud-fill hud-xp" id="hXpBar" style="width:0%"></div></div><span class="hud-val"><span id="hXp">0</span>/<span id="hXpNeed">500</span></span></div>
+</div>
+
+<div class="glass">
+<div class="glass-title">Polymath Radar</div>
+<div class="radar-container">
+<svg id="radarSvg" viewBox="0 0 280 240">
+<defs><filter id="glow"><feGaussianBlur stdDeviation="2" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<circle cx="140" cy="125" r="22.5" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+<circle cx="140" cy="125" r="45" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+<circle cx="140" cy="125" r="67.5" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+<circle cx="140" cy="125" r="90" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+<line x1="140" y1="125" x2="140" y2="35" stroke="rgba(255,255,255,0.06)"/>
+<line x1="140" y1="125" x2="217.9" y2="80" stroke="rgba(255,255,255,0.06)"/>
+<line x1="140" y1="125" x2="217.9" y2="170" stroke="rgba(255,255,255,0.06)"/>
+<line x1="140" y1="125" x2="140" y2="215" stroke="rgba(255,255,255,0.06)"/>
+<line x1="140" y1="125" x2="62.1" y2="170" stroke="rgba(255,255,255,0.06)"/>
+<line x1="140" y1="125" x2="62.1" y2="80" stroke="rgba(255,255,255,0.06)"/>
+<text x="140" y="28" fill="#8A8A9E" font-size="10" text-anchor="middle" font-family="sans-serif">Physical</text>
+<text x="228" y="77" fill="#8A8A9E" font-size="10" text-anchor="start" font-family="sans-serif">Craft</text>
+<text x="228" y="177" fill="#8A8A9E" font-size="10" text-anchor="start" font-family="sans-serif">Intel</text>
+<text x="140" y="227" fill="#8A8A9E" font-size="10" text-anchor="middle" font-family="sans-serif">Spiritual</text>
+<text x="52" y="177" fill="#8A8A9E" font-size="10" text-anchor="end" font-family="sans-serif">Core</text>
+<text x="52" y="77" fill="#8A8A9E" font-size="10" text-anchor="end" font-family="sans-serif">Psyche</text>
+<text x="144" y="97" fill="rgba(255,255,255,0.12)" font-size="9" font-family="sans-serif">100</text>
+<text x="144" y="74" fill="rgba(255,255,255,0.12)" font-size="9" font-family="sans-serif">200</text>
+<text x="144" y="51" fill="rgba(255,255,255,0.12)" font-size="9" font-family="sans-serif">300</text>
+<polygon id="radarPoly" points="140,125 140,125 140,125 140,125 140,125 140,125" fill="rgba(196,163,90,0.15)" stroke="#C4A35A" stroke-width="2" filter="url(#glow)"/>
+<circle cx="140" cy="125" r="5" fill="#C4A35A" opacity="0.6"/>
+</svg>
+</div>
+<div style="text-align:center;font-size:11px;color:#5A5A6E;margin-top:4px">All stats at 0. Complete tasks to grow.</div>
+</div>
+
+<div class="glass" id="predCard">
+<div class="glass-title">Neural Prediction</div>
+<div style="font-size:14px;color:#E8E8F0;font-weight:600" id="predTxt">Study Protocol: CA Inter Block</div>
+<div style="font-size:11px;color:#8A8A9E;margin-top:4px">Tap to navigate</div>
+</div>
+
+<div class="glass">
+<div class="glass-title">Now</div>
+<div style="font-size:14px;color:#E8E8F0" id="nowTxt">CA Study Block 1 (07:30)</div>
+</div>
+
+<div class="stat-grid">
+<div class="stat-cell"><div class="num" id="hFocus">0</div><div class="lab">Focus Min</div></div>
+<div class="stat-cell"><div class="num" id="hSteps" style="color:#7BA88B">0</div><div class="lab">Steps</div></div>
+<div class="stat-cell"><div class="num" id="hKills" style="color:#E85D5D">0</div><div class="lab">Kills</div></div>
+</div>
+
+<div class="glass">
+<div class="glass-title">Neural State</div>
+<div class="seg-box">
+<div class="seg-label"><span>Mood</span><span id="moodLbl">Neutral</span></div>
+<div class="seg-track" id="moodSeg">
+<div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+<div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+</div>
+</div>
+<div class="seg-box">
+<div class="seg-label"><span>Focus</span><span id="focusLbl">0%</span></div>
+<div class="seg-track" id="focusSeg">
+<div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+<div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+</div>
+</div>
+<div class="mood-grid" style="margin-top:12px">
+<button class="mood-chip" onclick="pickMood(0,this)">&#128532;</button>
+<button class="mood-chip" onclick="pickMood(1,this)">&#128533;</button>
+<button class="mood-chip" onclick="pickMood(2,this)">&#128528;</button>
+<button class="mood-chip" onclick="pickMood(3,this)">&#128578;</button>
+<button class="mood-chip" onclick="pickMood(4,this)">&#129321;</button>
+</div>
+</div>
+
+<div class="glass">
+<div class="glass-title">Market Oracle</div>
+<div class="market-flow">
+<div class="mkt-card"><div class="sym">NIFTY50</div><div class="pr" id="mNifty">22400.00</div><div class="ch" id="cNifty">+0.50%</div></div>
+<div class="mkt-card"><div class="sym">SENSEX</div><div class="pr" id="mSensex">73800.00</div><div class="ch" id="cSensex">+0.30%</div></div>
+<div class="mkt-card"><div class="sym">USD/INR</div><div class="pr" id="mUsd">83.20</div><div class="ch" id="cUsd" style="color:#E85D5D">-0.10%</div></div>
+<div class="mkt-card"><div class="sym">GOLD</div><div class="pr" id="mGold">7150</div><div class="ch" id="cGold">+0.80%</div></div>
+</div>
+</div>
+
+<div class="glass">
+<div class="glass-title">Language Implant</div>
+<div class="card-flip" id="flipCard" onclick="doFlip()">
+<div class="in">
+<div class="f" id="fcFront">Resilience</div>
+<div class="b" id="fcBack">The capacity to recover quickly from difficulties.</div>
+</div>
+</div>
+<div style="text-align:center"><button class="btn btn-sm" onclick="nextCard()">Next Word</button></div>
+</div>
+
+<div class="glass">
+<div class="glass-title">Side Quests</div>
+<div id="sqList"></div>
+<div class="void" id="sqVoid"><div class="ic">&#128220;</div>Tap + to add your first quest</div>
+<div style="display:flex;gap:8px;margin-top:10px">
+<input class="inp" id="sqIn" placeholder="Quest name..." style="flex:1;margin:0">
+<button class="btn btn-sm" onclick="addSq()">+ Add</button>
+</div>
+</div>
+
+</div>
+
+<!-- ==================== PROTOCOL ==================== -->
+<div class="page-view" id="viewProtocol" style="display:none">
+<div class="glass">
+<div class="glass-title">Neural Timeline</div>
+<div class="time-line" id="timeLine">
+<div class="tl-node"><div class="pin"></div><div class="tm">04:30</div><div class="tx">Wake + Hydrate</div><div class="tg">Routine</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">05:00</div><div class="tx">Meditation / Spiritual</div><div class="tg" style="background:rgba(155,126,189,0.12);color:#9B7EBD">Spiritual</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">05:30</div><div class="tx">Workout / Steps</div><div class="tg" style="background:rgba(123,168,139,0.12);color:#7BA88B">Health</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">06:30</div><div class="tx">Cold Shower + Skincare</div><div class="tg">Routine</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">07:00</div><div class="tx">Breakfast + Nutrition Log</div><div class="tg" style="background:rgba(123,168,139,0.12);color:#7BA88B">Health</div></div>
+<div class="tl-node live"><div class="pin"></div><div class="tm">07:30</div><div class="tx">CA Study Block 1</div><div class="tg" style="background:rgba(93,138,232,0.12);color:#5D8AE8">Study</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">09:30</div><div class="tx">Break / Walk</div><div class="tg" style="background:rgba(232,93,93,0.12);color:#E85D5D">Rest</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">10:00</div><div class="tx">CA Study Block 2</div><div class="tg" style="background:rgba(93,138,232,0.12);color:#5D8AE8">Study</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">12:00</div><div class="tx">Lunch</div><div class="tg" style="background:rgba(123,168,139,0.12);color:#7BA88B">Health</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">13:00</div><div class="tx">Skill Module / AI</div><div class="tg" style="background:rgba(196,163,90,0.12);color:#C4A35A">Growth</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">14:30</div><div class="tx">Language Practice</div><div class="tg" style="background:rgba(196,163,90,0.12);color:#C4A35A">Growth</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">15:00</div><div class="tx">CA Study Block 3</div><div class="tg" style="background:rgba(93,138,232,0.12);color:#5D8AE8">Study</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">17:00</div><div class="tx">Break / Market Check</div><div class="tg" style="background:rgba(232,93,93,0.12);color:#E85D5D">Rest</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">17:30</div><div class="tx">Book Reading</div><div class="tg" style="background:rgba(196,163,90,0.12);color:#C4A35A">Growth</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">18:30</div><div class="tx">Dinner</div><div class="tg" style="background:rgba(123,168,139,0.12);color:#7BA88B">Health</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">19:30</div><div class="tx">Reflection / Journal</div><div class="tg" style="background:rgba(155,126,189,0.12);color:#9B7EBD">Spiritual</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">20:00</div><div class="tx">Light Review / Notes</div><div class="tg" style="background:rgba(93,138,232,0.12);color:#5D8AE8">Study</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">21:00</div><div class="tx">Wind Down / Skincare PM</div><div class="tg">Routine</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">22:00</div><div class="tx">Sleep Prep</div><div class="tg" style="background:rgba(232,93,93,0.12);color:#E85D5D">Rest</div></div>
+<div class="tl-node"><div class="pin"></div><div class="tm">23:00</div><div class="tx">Lights Out</div><div class="tg" style="background:rgba(232,93,93,0.12);color:#E85D5D">Rest</div></div>
+</div>
+</div>
+</div>
+
+<!-- ==================== FOCUS ==================== -->
+<div class="page-view" id="viewFocus" style="display:none">
+<div class="glass">
+<div class="glass-title">Pomodoro</div>
+<div class="pomo-ring"><div class="pomo-time" id="pomoTime">25:00</div></div>
+<div class="pomo-opts">
+<button class="pomo-opt sel" onclick="setPomo(25,this)">25m</button>
+<button class="pomo-opt" onclick="setPomo(50,this)">50m</button>
+<button class="pomo-opt" onclick="setPomo(90,this)">90m</button>
+<button class="pomo-opt" onclick="setPomo(5,this)">5m</button>
+<button class="pomo-opt" onclick="setPomo(10,this)">10m</button>
+</div>
+<div style="display:flex;gap:10px;justify-content:center">
+<button class="btn" id="pomoGo" onclick="runPomo()">INITIATE</button>
+<button class="btn btn-ghost" onclick="resetPomo()">RESET</button>
+</div>
+</div>
+<div class="glass">
+<div class="glass-title">Sessions</div>
+<div class="stat-grid">
+<div class="stat-cell"><div class="num" id="pomoSess">0</div><div class="lab">Sessions</div></div>
+<div class="stat-cell"><div class="num" id="pomoHrs">0</div><div class="lab">Hours</div></div>
+<div class="stat-cell"><div class="num" id="pomoDay">0</div><div class="lab">Today</div></div>
+</div>
+</div>
+<div class="glass boss-zone">
+<div class="glass-title">Weekly Boss</div>
+<div style="font-size:14px;font-weight:700;color:#E85D5D">CA Intermediate Module</div>
+<div style="font-size:11px;color:#8A8A9E;margin:4px 0">Target: 20h study this week</div>
+<div class="boss-track"><div class="fill" id="bossBar" style="width:100%"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#8A8A9E">
+<span id="bossTxt">0h / 20h</span>
+<span id="bossReward">Reward: +500 XP</span>
+</div>
+</div>
+</div>
+
+<!-- ==================== LUNA ==================== -->
+<div class="page-view" id="viewLuna" style="display:none">
+<div class="glass">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+<div style="font-size:32px">&#127769;</div>
+<div>
+<div style="font-size:16px;font-weight:800">Luna</div>
+<div style="font-size:11px;color:#7BA88B">Neural Assistant Online</div>
+</div>
+</div>
+<div class="chat-box" id="chatBox">
+<div class="chat-bubble ai">Greetings, SEZA. I am Luna, your neural assistant. How may I guide your protocol today?</div>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+<button class="btn btn-sm" onclick="lunaQuick('Motivation')">Motivation</button>
+<button class="btn btn-sm" onclick="lunaQuick('Study')">Study</button>
+<button class="btn btn-sm" onclick="lunaQuick('Exercise')">Exercise</button>
+<button class="btn btn-sm" onclick="lunaQuick('Anxiety')">Anxiety</button>
+<button class="btn btn-sm" onclick="lunaQuick('Sleep')">Sleep</button>
+<button class="btn btn-sm" onclick="lunaQuick('Market')">Market</button>
+</div>
+<div style="display:flex;gap:8px">
+<input class="inp" id="lunaIn" placeholder="Ask Luna..." style="flex:1;margin:0" onkeydown="if(event.keyCode==13)lunaSend()">
+<button class="btn btn-sm" onclick="lunaSend()">Send</button>
+</div>
+<button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%" onclick="lunaReset()">New Chat</button>
+</div>
+</div>
+
+<!-- ==================== LEARN ==================== -->
+<div class="page-view" id="viewLearn" style="display:none">
+<div class="glass">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<div class="glass-title" style="margin:0">Books</div>
+<div class="rlvl" id="rLevel">Casual Reader</div>
+</div>
+<div id="bkList"></div>
+<div class="void" id="bkVoid"><div class="ic">&#128218;</div>Tap + to add your first book</div>
+<div style="margin-top:10px">
+<input class="inp" id="bkTitle" placeholder="Book title">
+<div style="display:flex;gap:8px">
+<input class="inp" id="bkPages" placeholder="Total pages" type="number" style="flex:1">
+<input class="inp" id="bkRead" placeholder="Pages read" type="number" style="flex:1">
+</div>
+<div style="display:flex;gap:8px">
+<input class="inp" id="bkHours" placeholder="Hours read" type="number" style="flex:1">
+<input class="inp" id="bkGenre" placeholder="Genre" style="flex:1">
+</div>
+<button class="btn" style="width:100%;margin-top:4px" onclick="addBk()">+ Add Book</button>
+</div>
+</div>
+<div class="glass">
+<div class="glass-title">Languages</div>
+<div id="langList"></div>
+<div class="void" id="langVoid"><div class="ic">&#127760;</div>Tap + to add a language</div>
+<div style="display:flex;gap:8px;margin-top:10px">
+<input class="inp" id="langName" placeholder="Language" style="flex:1">
+<input class="inp" id="langLvl" placeholder="Level" style="flex:1">
+</div>
+<button class="btn" style="width:100%;margin-top:4px" onclick="addLang()">+ Add Language</button>
+</div>
+<div class="glass">
+<div class="glass-title">CA Inter Group 1</div>
+<div id="caList"></div>
+<button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="addCaSub()">+ Add Custom Subject</button>
+</div>
+<div class="glass">
+<div class="glass-title">Skill Modules</div>
+<div id="modList"></div>
+<div class="void" id="modVoid"><div class="ic">&#128295;</div>Tap + to add a module</div>
+<div style="margin-top:10px">
+<input class="inp" id="modName" placeholder="Module name">
+<div id="modTopics"></div>
+<button class="btn btn-sm btn-ghost" onclick="addModTopic()">+ Add Topic</button>
+<button class="btn" style="width:100%;margin-top:8px" onclick="createMod()">Create Module</button>
+</div>
+</div>
+</div>
+
+<!-- ==================== BIO ==================== -->
+<div class="page-view" id="viewBio" style="display:none">
+<div class="glass">
+<div class="glass-title">Step Sensor</div>
+<div style="text-align:center;padding:20px">
+<div style="font-family:'Courier New',monospace;font-size:52px;color:#C4A35A;font-weight:700" id="stepNum">0</div>
+<div style="font-size:11px;color:#8A8A9E;margin-top:4px">steps today</div>
+</div>
+<div class="stat-grid">
+<div class="stat-cell"><div class="num" id="stepGoal" style="font-size:16px">0/3000</div><div class="lab">Daily</div></div>
+<div class="stat-cell"><div class="num" id="stepRing" style="font-size:16px">0/3</div><div class="lab">Workouts</div></div>
+</div>
+<div style="text-align:center">
+<button class="btn" id="stepBtn" onclick="toggleStep()">Activate Sensor</button>
+</div>
+</div>
+<div class="glass">
+<div class="glass-title">Hydration</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+<div style="font-size:11px;color:#8A8A9E">Goal: <span id="wgDisplay">8</span> glasses</div>
+<div style="font-family:'Courier New',monospace;font-size:14px;color:#5D8AE8"><span id="wgCount">0</span>/<span id="wgGoal">8</span></div>
+</div>
+<div class="water-flow" id="waterGrid">
+<button class="water-cell" onclick="tapWater(0)">&#128293;</button>
+<button class="water-cell" onclick="tapWater(1)">&#128293;</button>
+<button class="water-cell" onclick="tapWater(2)">&#128293;</button>
+<button class="water-cell" onclick="tapWater(3)">&#128293;</button>
+<button class="water-cell" onclick="tapWater(4)">&#128293;</button>
+<button class="water-cell" onclick="tapWater(5)">&#128293;</button>
+<button class="water-cell" onclick="tapWater(6)">&#128293;</button>
+<button class="water-cell" onclick="tapWater(7)">&#128293;</button>
+</div>
+<div style="display:flex;gap:8px;margin-top:8px">
+<input class="inp" id="wgIn" placeholder="Set goal..." type="number" style="flex:1;margin:0">
+<button class="btn btn-sm" onclick="setWg()">Set</button>
+</div>
+</div>
+<div class="glass">
+<div class="glass-title">Nutrition Log</div>
+<div class="stat-grid">
+<div class="stat-cell"><div class="num" id="nCal">0</div><div class="lab">Calories</div></div>
+<div class="stat-cell"><div class="num" id="nPro">0</div><div class="lab">Protein</div></div>
+<div class="stat-cell"><div class="num" id="nMeals">0</div><div class="lab">Meals</div></div>
+</div>
+<div id="mealList"></div>
+<div class="void" id="mealVoid"><div class="ic">&#127858;</div>Tap + to log a meal</div>
+<div style="display:flex;gap:8px;margin-top:10px">
+<input class="inp" id="mName" placeholder="Meal" style="flex:1">
+<input class="inp" id="mCal" placeholder="Cal" type="number" style="width:65px">
+<input class="inp" id="mPro" placeholder="Pro" type="number" style="width:65px">
+</div>
+<button class="btn" style="width:100%;margin-top:4px" onclick="addMeal()">+ Log Meal</button>
+</div>
+<div class="glass">
+<div class="glass-title">Skincare Protocol</div>
+<div style="font-size:10px;color:#8A8A9E;margin-bottom:6px;text-transform:uppercase;letter-spacing:2px">AM Routine</div>
+<div class="skin-flow" id="skinAm">
+<button class="skin-chip" onclick="tapSkin(0)"><div class="ic">&#129524;</div><div class="nm">Cleanser</div></button>
+<button class="skin-chip" onclick="tapSkin(1)"><div class="ic">&#128167;</div><div class="nm">Toner</div></button>
+<button class="skin-chip" onclick="tapSkin(2)"><div class="ic">&#129516;</div><div class="nm">Serum</div></button>
+<button class="skin-chip" onclick="tapSkin(3)"><div class="ic">&#127774;</div><div class="nm">Sunscreen</div></button>
+</div>
+<div style="font-size:10px;color:#8A8A9E;margin:10px 0 6px;text-transform:uppercase;letter-spacing:2px">PM Routine</div>
+<div class="skin-flow" id="skinPm">
+<button class="skin-chip" onclick="tapSkin(4)"><div class="ic">&#129524;</div><div class="nm">Cleanser</div></button>
+<button class="skin-chip" onclick="tapSkin(5)"><div class="ic">&#129532;</div><div class="nm">Exfoliate</div></button>
+<button class="skin-chip" onclick="tapSkin(6)"><div class="ic">&#129524;</div><div class="nm">Moisturizer</div></button>
+<button class="skin-chip" onclick="tapSkin(7)"><div class="ic">&#128064;</div><div class="nm">Eye Cream</div></button>
+</div>
+<div style="display:flex;gap:8px;margin-top:10px">
+<input class="inp" id="skinIn" placeholder="Step name" style="flex:1;margin:0">
+<select class="inp" id="skinT" style="width:90px;margin:0">
+<option value="am">AM</option>
+<option value="pm">PM</option>
+</select>
+<button class="btn btn-sm" onclick="addSkin()">+ Add</button>
+</div>
+</div>
+<div class="glass">
+<div class="glass-title">Protocol 7 Workout</div>
+<div id="woList">
+<div class="chk-row"><div class="chk-txt">Push-ups</div><div style="display:flex;gap:6px;align-items:center"><button class="btn btn-sm" onclick="logWo(0)">+1</button><span style="font-family:'Courier New',monospace;font-size:12px;color:#C4A35A">0</span></div></div>
+<div class="chk-row"><div class="chk-txt">Squats</div><div style="display:flex;gap:6px;align-items:center"><button class="btn btn-sm" onclick="logWo(1)">+1</button><span style="font-family:'Courier New',monospace;font-size:12px;color:#C4A35A">0</span></div></div>
+<div class="chk-row"><div class="chk-txt">Lunges</div><div style="display:flex;gap:6px;align-items:center"><button class="btn btn-sm" onclick="logWo(2)">+1</button><span style="font-family:'Courier New',monospace;font-size:12px;color:#C4A35A">0</span></div></div>
+<div class="chk-row"><div class="chk-txt">Plank</div><div style="display:flex;gap:6px;align-items:center"><button class="btn btn-sm" onclick="logWo(3)">+30s</button><span style="font-family:'Courier New',monospace;font-size:12px;color:#C4A35A">0</span></div></div>
+<div class="chk-row"><div class="chk-txt">Burpees</div><div style="display:flex;gap:6px;align-items:center"><button class="btn btn-sm" onclick="logWo(4)">+1</button><span style="font-family:'Courier New',monospace;font-size:12px;color:#C4A35A">0</span></div></div>
+</div>
+</div>
+</div>
+
+<!-- ==================== LAB ==================== -->
+<div class="page-view" id="viewLab" style="display:none">
+<div class="glass">
+<div class="glass-title">Training Ground</div>
+<div id="tgList">
+<div class="skill-block glass" style="margin:0 0 10px">
+<div class="skill-top"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">&#128170;</span><span class="nm">Self-Discipline</span></div><span class="lv">LVL 1</span></div>
+<div class="skill-track"><div class="fill" style="width:0%"></div></div>
+<button class="btn btn-sm" onclick="trainSkill(0)">+1 Train</button>
+</div>
+<div class="skill-block glass" style="margin:0 0 10px">
+<div class="skill-top"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">&#127776;</span><span class="nm">Inner Peace</span></div><span class="lv">LVL 1</span></div>
+<div class="skill-track"><div class="fill" style="width:0%"></div></div>
+<button class="btn btn-sm" onclick="trainSkill(1)">+1 Train</button>
+</div>
+</div>
+<div style="margin-top:10px">
+<input class="inp" id="tgIn" placeholder="Skill name">
+<button class="btn" style="width:100%;margin-top:4px" onclick="addSkill()">+ Add Skill</button>
+</div>
+</div>
+<div class="glass">
+<div class="glass-title">Polymath Matrix</div>
+<div class="conv-grid">
+<div class="conv-cell" onclick="showConv('Accounting')">
+<div class="conv-ring">&#128178;</div>
+<div style="font-size:11px;color:#8A8A9E">Accounting</div>
+</div>
+<div class="conv-cell" onclick="showConv('AI/ML')">
+<div class="conv-ring">&#129302;</div>
+<div style="font-size:11px;color:#8A8A9E">AI/ML</div>
+</div>
+<div class="conv-cell" onclick="showConv('History')">
+<div class="conv-ring">&#128220;</div>
+<div style="font-size:11px;color:#8A8A9E">History</div>
+</div>
+<div class="conv-cell" onclick="showConv('Languages')">
+<div class="conv-ring">&#127760;</div>
+<div style="font-size:11px;color:#8A8A9E">Languages</div>
+</div>
+</div>
+<div id="convTxt" style="font-size:12px;color:#8A8A9E;text-align:center;min-height:20px"></div>
+</div>
+<div class="glass">
+<div class="glass-title">Convergence Log</div>
+<div id="cvList"></div>
+<div class="void" id="cvVoid"><div class="ic">&#128161;</div>Log your polymath insights</div>
+<div style="margin-top:10px">
+<textarea class="txta" id="cvIn" placeholder="How do your fields connect today?"></textarea>
+<button class="btn" style="width:100%" onclick="addConv()">Save Insight</button>
+</div>
+</div>
+<div class="glass">
+<div class="glass-title">Subliminal Encoder</div>
+<input class="inp" id="subIn" placeholder="Enter affirmation...">
+<div class="sub-box" id="subBox">AFFIRMATION WILL APPEAR HERE</div>
+<button class="btn" style="width:100%;margin-top:8px" onclick="encodeSub()">Encode</button>
+</div>
+<div class="glass">
+<div class="glass-title">Oneiric Archive</div>
+<div id="drList"></div>
+<div class="void" id="drVoid"><div class="ic">&#127769;</div>Record your dreams</div>
+<div style="margin-top:10px">
+<textarea class="txta" id="drIn" placeholder="What did you dream?"></textarea>
+<button class="btn" style="width:100%" onclick="addDream()">Archive Dream</button>
+</div>
+</div>
+</div>
+
+<!-- ==================== REFLECT ==================== -->
+<div class="page-view" id="viewReflect" style="display:none">
+<div class="glass">
+<div class="glass-title">Reflection Prompt</div>
+<div id="refPrompt" style="font-size:15px;color:#E8E8F0;margin-bottom:14px;font-style:italic;line-height:1.5">What did you learn today that you did not know yesterday?</div>
+<textarea class="txta" id="refIn" placeholder="Write your reflection..."></textarea>
+<div style="display:flex;gap:8px">
+<button class="btn" style="flex:1" onclick="saveRef()">Save</button>
+<button class="btn btn-ghost" style="flex:1" onclick="newRef()">New Prompt</button>
+</div>
+</div>
+<div class="glass">
+<div class="glass-title">Past Reflections</div>
+<div id="refList"></div>
+<div class="void" id="refVoid"><div class="ic">&#128221;</div>No reflections yet</div>
+</div>
+<div class="glass">
+<div class="glass-title">Main Quests</div>
+<div id="mqList">
+<div class="chk-row"><div class="chk-box yes" onclick="toggleMq(0)">&#10003;</div><div class="chk-txt yes">CA Foundation</div></div>
+<div class="chk-row"><div class="chk-box" onclick="toggleMq(1)"></div><div class="chk-txt">CA Intermediate</div></div>
+<div class="chk-row"><div class="chk-box" onclick="toggleMq(2)"></div><div class="chk-txt">AI Bot Creation</div></div>
+<div class="chk-row"><div class="chk-box" onclick="toggleMq(3)"></div><div class="chk-txt">Polymath Status</div></div>
+</div>
+</div>
+</div>
+
+<!-- ==================== ACHIEVE ==================== -->
+<div class="page-view" id="viewAchieve" style="display:none">
+<div class="glass">
+<div class="glass-title">Badge Collection</div>
+<div class="badge-wall" id="bdWall">
+<div class="badge-cell on"><div class="ic">&#127774;</div><div class="nm">Early Bird</div></div>
+<div class="badge-cell on"><div class="ic">&#127891;</div><div class="nm">CA Foundation</div></div>
+<div class="badge-cell"><div class="ic">&#127919;</div><div class="nm">Focus Master</div></div>
+<div class="badge-cell"><div class="ic">&#128218;</div><div class="nm">Bookworm</div></div>
+<div class="badge-cell"><div class="ic">&#128167;</div><div class="nm">Hydration Hero</div></div>
+<div class="badge-cell"><div class="ic">&#128095;</div><div class="nm">Step Crusher</div></div>
+<div class="badge-cell"><div class="ic">&#128170;</div><div class="nm">Discipline King</div></div>
+<div class="badge-cell"><div class="ic">&#127769;</div><div class="nm">Luna's Friend</div></div>
+<div class="badge-cell"><div class="ic">&#11088;</div><div class="nm">Polymath</div></div>
+</div>
+</div>
+<div class="glass">
+<div class="glass-title">Daily Streak</div>
+<div class="streak-core">
+<div class="flame">&#128293;</div>
+<div class="num" id="strNum">0</div>
+<div class="sub">Days Active</div>
+</div>
+</div>
+<div class="glass">
+<div class="glass-title">Quest Board</div>
+<div id="qbList"></div>
+<div class="void" id="qbVoid"><div class="ic">&#128481;</div>No active quests</div>
+<div style="margin-top:10px">
+<input class="inp" id="qbIn" placeholder="Quest name">
+<div style="display:flex;gap:8px;margin-top:4px">
+<select class="inp" id="qbRank" style="flex:1;margin:0">
+<option value="E">E-Rank</option>
+<option value="D">D-Rank</option>
+<option value="C">C-Rank</option>
+<option value="B">B-Rank</option>
+<option value="A">A-Rank</option>
+<option value="S">S-Rank</option>
+</select>
+<input class="inp" id="qbXp" placeholder="XP" type="number" style="width:70px;margin:0">
+</div>
+<button class="btn" style="width:100%;margin-top:8px" onclick="postQuest()">+ Post Quest</button>
+</div>
+</div>
+</div>
+
+</div><!-- /mainStage -->
+
+<!-- MIC -->
+<button class="mic-orb" id="micOrb" onclick="toggleMic()">&#127908;</button>
+
+<!-- GHOST -->
+<div id="ghostLayer">
+<div style="font-size:18px;color:#8A8A9E;margin-bottom:14px">Calculator</div>
+<div class="calc-screen" id="calcScreen">0</div>
+<div class="calc-grid">
+<button class="calc-key" onclick="calcPress('C')">C</button>
+<button class="calc-key" onclick="calcPress('/')">/</button>
+<button class="calc-key" onclick="calcPress('*')">*</button>
+<button class="calc-key" onclick="calcPress('B')">&#9003;</button>
+<button class="calc-key" onclick="calcPress('7')">7</button>
+<button class="calc-key" onclick="calcPress('8')">8</button>
+<button class="calc-key" onclick="calcPress('9')">9</button>
+<button class="calc-key" onclick="calcPress('-')">-</button>
+<button class="calc-key" onclick="calcPress('4')">4</button>
+<button class="calc-key" onclick="calcPress('5')">5</button>
+<button class="calc-key" onclick="calcPress('6')">6</button>
+<button class="calc-key" onclick="calcPress('+')">+</button>
+<button class="calc-key" onclick="calcPress('1')">1</button>
+<button class="calc-key" onclick="calcPress('2')">2</button>
+<button class="calc-key" onclick="calcPress('3')">3</button>
+<button class="calc-key" onclick="calcPress('=')" style="grid-row:span 2">=</button>
+<button class="calc-key" onclick="calcPress('0')" style="grid-column:span 2">0</button>
+<button class="calc-key" onclick="calcPress('.')">.</button>
+</div>
+<button class="btn" style="margin-top:16px" onclick="closeGhost()">Return</button>
+</div>
+
+<!-- DOCK -->
+<div class="dock">
+<button class="dock-btn on" onclick="navTo('Home')" data-pg="Home"><span class="ic">&#127968;</span>Home</button>
+<button class="dock-btn" onclick="navTo('Protocol')" data-pg="Protocol"><span class="ic">&#128197;</span>Protocol</button>
+<button class="dock-btn" onclick="navTo('Focus')" data-pg="Focus"><span class="ic">&#127919;</span>Focus</button>
+<button class="dock-btn" onclick="navTo('Luna')" data-pg="Luna"><span class="ic">&#127769;</span>Luna</button>
+<button class="dock-btn" onclick="navTo('Learn')" data-pg="Learn"><span class="ic">&#128218;</span>Learn</button>
+<button class="dock-btn" onclick="navTo('Bio')" data-pg="Bio"><span class="ic">&#128170;</span>Bio</button>
+<button class="dock-btn" onclick="navTo('Lab')" data-pg="Lab"><span class="ic">&#128300;</span>Lab</button>
+<button class="dock-btn" onclick="navTo('Reflect')" data-pg="Reflect"><span class="ic">&#128221;</span>Reflect</button>
+<button class="dock-btn" onclick="navTo('Achieve')" data-pg="Achieve"><span class="ic">&#11088;</span>Achieve</button>
+</div>
+
+</div><!-- /app-shell -->
+
+<script>
+
+var db = {
+  xp: 0, level: 1, hp: 100, mp: 100, maxHp: 100, maxMp: 100,
+  stats: {physical: 0, craft: 0, intel: 0, spiritual: 0, core: 0, psyche: 0},
+  skills: [
+    {name: 'Self-Discipline', level: 1, xp: 0, icon: '💪'},
+    {name: 'Inner Peace', level: 1, xp: 0, icon: '🌟'}
+  ],
+  kills: 0, streak: 0, lastLogin: '', bossProgress: 0,
+  books: [], languages: [], skillModules: [],
+  nutrition: [], skincare: [
+    {name: 'Cleanser', icon: '🧴', time: 'am', done: false},
+    {name: 'Toner', icon: '💧', time: 'am', done: false},
+    {name: 'Serum', icon: '🧪', time: 'am', done: false},
+    {name: 'Sunscreen', icon: '🌞', time: 'am', done: false},
+    {name: 'Cleanser', icon: '🧴', time: 'pm', done: false},
+    {name: 'Exfoliate', icon: '🧼', time: 'pm', done: false},
+    {name: 'Moisturizer', icon: '🧴', time: 'pm', done: false},
+    {name: 'Eye Cream', icon: '👀', time: 'pm', done: false}
+  ],
+  sideQuests: [],
+  caSubjects: [
+    {name: 'Accounting', icon: '💰', tasks: [
+      {text: 'Study Material', done: false, xp: 50},
+      {text: 'RTP', done: false, xp: 30},
+      {text: 'MTP', done: false, xp: 30},
+      {text: 'Past Papers', done: false, xp: 40}
+    ]},
+    {name: 'Corporate Law', icon: '⚖', tasks: [
+      {text: 'Study Material', done: false, xp: 50},
+      {text: 'RTP', done: false, xp: 30},
+      {text: 'Past Papers', done: false, xp: 40}
+    ]},
+    {name: 'Cost & Management', icon: '📐', tasks: [
+      {text: 'Study Material', done: false, xp: 50},
+      {text: 'MTP', done: false, xp: 30},
+      {text: 'Past Papers', done: false, xp: 40}
+    ]},
+    {name: 'Taxation', icon: '💰', tasks: [
+      {text: 'Study Material', done: false, xp: 50},
+      {text: 'RTP', done: false, xp: 30},
+      {text: 'Past Papers', done: false, xp: 40}
+    ]}
+  ],
+  stepCount: 0, waterCount: 0, waterGoal: 8,
+  pomo: {sessions: 0, hours: 0, today: 0, lastDate: ''},
+  reflections: [], dreams: [], convergence: [],
+  mood: -1, focus: 0, quests: [],
+  voiceActive: false,
+  pomoState: {running: false, time: 1500, mode: 25, interval: null},
+  stepState: {active: false, lastAcc: null},
+  cards: [
+    {front: 'Resilience', back: 'The capacity to recover quickly from difficulties.'},
+    {front: 'Metacognition', back: 'Awareness of one\'s own thought processes.'},
+    {front: 'Kaizen', back: 'Continuous improvement in all aspects of life.'},
+    {front: 'Flow State', back: 'Complete absorption in an activity.'},
+    {front: 'Dopamine Detox', back: 'Resetting reward sensitivity through abstinence.'}
+  ],
+  cardIndex: 0,
+  calc: '',
+  mainQuests: [
+    {name: 'CA Foundation', done: true},
+    {name: 'CA Intermediate', done: false},
+    {name: 'AI Bot Creation', done: false},
+    {name: 'Polymath Status', done: false}
+  ],
+  workouts: [
+    {name: 'Push-ups', reps: 0},
+    {name: 'Squats', reps: 0},
+    {name: 'Lunges', reps: 0},
+    {name: 'Plank', secs: 0},
+    {name: 'Burpees', reps: 0}
+  ]
+};
+
+var lunaMap = {
+  'motivation': 'Discipline is the bridge between goals and accomplishment. You passed CA Foundation. The path is proven. Walk it.',
+  'study': 'Break your session into 25-minute sprints. One chapter at a time. The compound effect is unstoppable.',
+  'exercise': 'Your body is the vessel. Even 10 minutes of movement resets your neural chemistry. Activate Protocol 7.',
+  'anxiety': 'Breathe. 4 seconds in, 7 hold, 8 out. Anxiety is excitement without breath. You are safe. You are capable.',
+  'sleep': 'Sleep is when the brain consolidates memory. Honor your rest as you honor your work. Target 7 hours.',
+  'market': 'The market rewards patience and punishes greed. Study the charts. Read annual reports. Think in decades.',
+  'default': 'I am processing your request, SEZA. Focus on your next protocol block.'
+};
+
+var refPrompts = [
+  'What did you learn today that you did not know yesterday?',
+  'What was your strongest emotion today and why?',
+  'If you could relive one moment today, which would it be?',
+  'What drained your energy today?',
+  'What are you grateful for right now?',
+  'What fear did you face today?',
+  'How did you move closer to your goals?',
+  'What will you do differently tomorrow?'
+};
+
+var curPage = 'Home';
+
+function boot() {
+  try { loadDb(); } catch(e) {}
+  try { startClock(); } catch(e) {}
+  try { updateBatt(); } catch(e) {}
+  try { drawAll(); } catch(e) {}
+  try { startRegen(); } catch(e) {}
+  try { checkStreak(); } catch(e) {}
+  try { updateMkt(); } catch(e) {}
+  try { setupGhost(); } catch(e) {}
+  try { setupMic(); } catch(e) {}
+  setInterval(function() { try { updateBatt(); } catch(e) {} }, 30000);
+  setInterval(function() { try { updateMkt(); } catch(e) {} }, 60000);
+  setInterval(function() { try { checkStreak(); } catch(e) {} }, 60000);
+  window.onbeforeunload = saveDb;
+}
+
+function saveDb() {
+  try { if(window.localStorage) localStorage.setItem('seza_v3', JSON.stringify(db)); } catch(e) {}
+}
+
+function loadDb() {
+  try {
+    if(!window.localStorage) return;
+    var saved = localStorage.getItem('seza_v3');
+    if(saved) {
+      var parsed = JSON.parse(saved);
+      for(var key in parsed) { if(db.hasOwnProperty(key)) db[key] = parsed[key]; }
+    }
+  } catch(e) {}
+}
+
+function navTo(page) {
+  curPage = page;
+  var views = document.querySelectorAll('.page-view');
+  for(var i = 0; i < views.length; i++) views[i].style.display = 'none';
+  var target = document.getElementById('view' + page);
+  if(target) target.style.display = 'block';
+  var btns = document.querySelectorAll('.dock-btn');
+  for(var i = 0; i < btns.length; i++) {
+    btns[i].classList.remove('on');
+    if(btns[i].getAttribute('data-pg') === page) btns[i].classList.add('on');
+  }
+  window.scrollTo(0, 0);
+}
+
+function startClock() {
+  function tick() {
+    var now = new Date();
+    var h = now.getHours();
+    var m = now.getMinutes();
+    var el = document.getElementById('sysClock');
+    if(el) el.textContent = pad(h) + ':' + pad(m);
+    updatePred();
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+function updateBatt() {
+  try {
+    if(navigator.getBattery) {
+      navigator.getBattery().then(function(battery) {
+        var pct = Math.round(battery.level * 100);
+        var el = document.getElementById('sysBatt');
+        var bar = document.getElementById('sysBattBar');
+        if(el) el.textContent = pct + '%';
+        if(bar) { bar.style.width = pct + '%'; bar.style.background = pct < 20 ? '#E85D5D' : pct < 50 ? '#C4A35A' : '#7BA88B'; }
+      });
+    }
+  } catch(e) {}
+}
+
+function updatePred() {
+  var h = new Date().getHours();
+  var m = new Date().getMinutes();
+  var time = h + m / 60;
+  var text = 'Rest Protocol: Wind down';
+  if(time >= 4.5 && time < 6) text = 'Spiritual Protocol: Meditation';
+  else if(time >= 6 && time < 7) text = 'Physical Protocol: Workout';
+  else if(time >= 7 && time < 7.5) text = 'Nutrition Protocol: Breakfast';
+  else if(time >= 7.5 && time < 12) text = 'Study Protocol: CA Inter Block';
+  else if(time >= 12 && time < 13) text = 'Nutrition Protocol: Lunch';
+  else if(time >= 13 && time < 15) text = 'Growth Protocol: Skills & Languages';
+  else if(time >= 15 && time < 17) text = 'Study Protocol: CA Inter Block 3';
+  else if(time >= 17 && time < 18.5) text = 'Growth Protocol: Reading';
+  else if(time >= 18.5 && time < 19.5) text = 'Nutrition Protocol: Dinner';
+  else if(time >= 19.5 && time < 21) text = 'Reflection Protocol: Journal';
+  var el = document.getElementById('predTxt');
+  if(el) el.textContent = text;
+  var nowText = 'No active task';
+  var times = ['04:30','05:00','05:30','06:30','07:00','07:30','09:30','10:00','12:00','13:00','14:30','15:00','17:00','17:30','18:30','19:30','20:00','21:00','22:00','23:00'];
+  var tasks = ['Wake','Meditation','Workout','Shower','Breakfast','CA Study 1','Break','CA Study 2','Lunch','Skill Module','Language','CA Study 3','Break','Reading','Dinner','Reflection','Review','Wind Down','Sleep Prep','Lights Out'];
+  for(var i = 0; i < times.length; i++) {
+    var parts = times[i].split(':');
+    var tVal = parseInt(parts[0],10) + parseInt(parts[1],10)/60;
+    if(time >= tVal && time < tVal + 1) { nowText = tasks[i] + ' (' + times[i] + ')'; break; }
+  }
+  el = document.getElementById('nowTxt');
+  if(el) el.textContent = nowText;
+}
+
+function updateMkt() {
+  var mk = {
+    nifty: {p: (22400 + Math.random() * 200 - 100).toFixed(2), c: (Math.random() * 2 - 0.5).toFixed(2)},
+    sensex: {p: (73800 + Math.random() * 300 - 150).toFixed(2), c: (Math.random() * 2 - 0.5).toFixed(2)},
+    usd: {p: (83.2 + Math.random() * 0.4 - 0.2).toFixed(2), c: (Math.random() * 0.5 - 0.2).toFixed(2)},
+    gold: {p: (7150 + Math.random() * 100 - 50).toFixed(0), c: (Math.random() * 2 - 0.5).toFixed(2)}
+  };
+  var el;
+  el = document.getElementById('mNifty'); if(el) el.textContent = mk.nifty.p;
+  el = document.getElementById('cNifty'); if(el) { el.textContent = (mk.nifty.c > 0 ? '+' : '') + mk.nifty.c + '%'; el.style.color = mk.nifty.c >= 0 ? '#7BA88B' : '#E85D5D'; }
+  el = document.getElementById('mSensex'); if(el) el.textContent = mk.sensex.p;
+  el = document.getElementById('cSensex'); if(el) { el.textContent = (mk.sensex.c > 0 ? '+' : '') + mk.sensex.c + '%'; el.style.color = mk.sensex.c >= 0 ? '#7BA88B' : '#E85D5D'; }
+  el = document.getElementById('mUsd'); if(el) el.textContent = mk.usd.p;
+  el = document.getElementById('cUsd'); if(el) { el.textContent = (mk.usd.c > 0 ? '+' : '') + mk.usd.c + '%'; el.style.color = mk.usd.c >= 0 ? '#7BA88B' : '#E85D5D'; }
+  el = document.getElementById('mGold'); if(el) el.textContent = mk.gold.p;
+  el = document.getElementById('cGold'); if(el) { el.textContent = (mk.gold.c > 0 ? '+' : '') + mk.gold.c + '%'; el.style.color = mk.gold.c >= 0 ? '#7BA88B' : '#E85D5D'; }
+}
+
+function drawRadar() {
+  var stats = db.stats;
+  var values = [stats.physical, stats.craft, stats.intel, stats.spiritual, stats.core, stats.psyche];
+  var cx = 140, cy = 125, r = 90, maxVal = 400;
+  var points = '';
+  for(var i = 0; i < 6; i++) {
+    var angle = (Math.PI * 2 / 6) * i - Math.PI / 2;
+    var val = Math.min(values[i], maxVal);
+    var ratio = val / maxVal;
+    if(ratio < 0.02) ratio = 0.02;
+    var x = cx + Math.cos(angle) * (r * ratio);
+    var y = cy + Math.sin(angle) * (r * ratio);
+    points += Math.round(x) + ',' + Math.round(y) + ' ';
+  }
+  var poly = document.getElementById('radarPoly');
+  if(poly) poly.setAttribute('points', points.trim());
+}
+
+function addXp(amount) {
+  db.xp += amount;
+  var need = db.level * 500;
+  while(db.xp >= need) {
+    db.xp -= need;
+    db.level++;
+    db.maxHp += 20;
+    db.maxMp += 15;
+    db.hp = db.maxHp;
+    db.mp = db.maxMp;
+    need = db.level * 500;
+    toast('LEVEL UP! Level ' + db.level);
+  }
+  saveDb();
+  drawHome();
+}
+
+function addKill() {
+  db.kills++;
+  saveDb();
+  drawHome();
+}
+
+function startRegen() {
+  setInterval(function() {
+    if(db.hp < db.maxHp) db.hp = Math.min(db.maxHp, db.hp + 0.5);
+    if(db.mp < db.maxMp) db.mp = Math.min(db.maxMp, db.mp + 0.3);
+    saveDb();
+    drawHome();
+  }, 30000);
+}
+
+function checkStreak() {
+  var today = new Date().toDateString();
+  if(db.lastLogin && db.lastLogin !== today) {
+    var last = new Date(db.lastLogin);
+    var diff = Math.floor((new Date() - last) / 86400000);
+    if(diff === 1) db.streak++;
+    else if(diff > 1) db.streak = 1;
+  }
+  db.lastLogin = today;
+  saveDb();
+}
+
+function drawHome() {
+  var el;
+  el = document.getElementById('hLvl'); if(el) el.textContent = db.level;
+  el = document.getElementById('hHp'); if(el) el.textContent = Math.floor(db.hp);
+  el = document.getElementById('hMaxHp'); if(el) el.textContent = db.maxHp;
+  el = document.getElementById('hMp'); if(el) el.textContent = Math.floor(db.mp);
+  el = document.getElementById('hMaxMp'); if(el) el.textContent = db.maxMp;
+  el = document.getElementById('hXp'); if(el) el.textContent = db.xp;
+  el = document.getElementById('hXpNeed'); if(el) el.textContent = db.level * 500;
+  el = document.getElementById('hHpBar'); if(el) el.style.width = (db.hp / db.maxHp * 100) + '%';
+  el = document.getElementById('hMpBar'); if(el) el.style.width = (db.mp / db.maxMp * 100) + '%';
+  el = document.getElementById('hXpBar'); if(el) el.style.width = (db.xp / (db.level * 500) * 100) + '%';
+  el = document.getElementById('hFocus'); if(el) el.textContent = Math.floor(db.pomo.hours * 60);
+  el = document.getElementById('hSteps'); if(el) el.textContent = db.stepCount;
+  el = document.getElementById('hKills'); if(el) el.textContent = db.kills;
+  drawRadar();
+  drawMoodSeg();
+  drawFocusSeg();
+}
+
+function drawMoodSeg() {
+  var track = document.getElementById('moodSeg');
+  if(!track) return;
+  var segs = track.querySelectorAll('.seg');
+  for(var i = 0; i < segs.length; i++) segs[i].className = 'seg';
+  if(db.mood >= 0) {
+    for(var i = 0; i <= db.mood && i < segs.length; i++) segs[i].className = 'seg on';
+  }
+  var lbl = document.getElementById('moodLbl');
+  if(lbl) {
+    var names = ['Dark','Low','Neutral','Good','Peak'];
+    lbl.textContent = db.mood >= 0 ? names[db.mood] : 'Neutral';
+  }
+}
+
+function drawFocusSeg() {
+  var track = document.getElementById('focusSeg');
+  if(!track) return;
+  var segs = track.querySelectorAll('.seg');
+  for(var i = 0; i < segs.length; i++) segs[i].className = 'seg';
+  var onCount = Math.floor(db.focus / 10);
+  for(var i = 0; i < onCount && i < segs.length; i++) segs[i].className = 'seg on';
+  var lbl = document.getElementById('focusLbl');
+  if(lbl) lbl.textContent = db.focus + '%';
+}
+
+function pickMood(idx, btn) {
+  db.mood = idx;
+  var chips = document.querySelectorAll('.mood-chip');
+  for(var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
+  if(btn) btn.classList.add('on');
+  drawMoodSeg();
+  saveDb();
+}
+
+function doFlip() {
+  var card = document.getElementById('flipCard');
+  if(card) card.classList.toggle('flipped');
+}
+
+function nextCard() {
+  db.cardIndex = (db.cardIndex + 1) % db.cards.length;
+  var card = document.getElementById('flipCard');
+  if(card) card.classList.remove('flipped');
+  var front = document.getElementById('fcFront');
+  var back = document.getElementById('fcBack');
+  if(front) front.textContent = db.cards[db.cardIndex].front;
+  if(back) back.textContent = db.cards[db.cardIndex].back;
+}
+
+function drawSq() {
+  var list = document.getElementById('sqList');
+  var empty = document.getElementById('sqVoid');
+  if(!list || !empty) return;
+  list.innerHTML = '';
+  if(db.sideQuests.length === 0) {
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    for(var i = 0; i < db.sideQuests.length; i++) {
+      var q = db.sideQuests[i];
+      var div = document.createElement('div');
+      div.className = 'chk-row';
+      div.innerHTML = '<div class="chk-box ' + (q.done ? 'yes' : '') + '" onclick="toggleSq(' + i + ')">' + (q.done ? '✓' : '') + '</div><div class="chk-txt ' + (q.done ? 'yes' : '') + '">' + esc(q.text) + '</div><div class="chk-reward">+' + q.xp + ' XP</div>';
+      list.appendChild(div);
+    }
+  }
+}
+
+function addSq() {
+  var input = document.getElementById('sqIn');
+  if(!input) return;
+  var text = input.value.trim();
+  if(!text) return;
+  db.sideQuests.push({text: text, xp: 25, done: false});
+  input.value = '';
+  saveDb();
+  drawSq();
+}
+
+function toggleSq(idx) {
+  var q = db.sideQuests[idx];
+  if(!q) return;
+  q.done = !q.done;
+  if(q.done) { addXp(q.xp); addKill(); xpPop('Side Quest Complete'); }
+  saveDb();
+  drawSq();
+}
+
+function setPomo(min, btn) {
+  db.pomoState.mode = min;
+  db.pomoState.time = min * 60;
+  db.pomoState.running = false;
+  clearInterval(db.pomoState.interval);
+  drawPomo();
+  var opts = document.querySelectorAll('.pomo-opt');
+  for(var i = 0; i < opts.length; i++) opts[i].classList.remove('sel');
+  if(btn) btn.classList.add('sel');
+  var go = document.getElementById('pomoGo');
+  if(go) go.textContent = 'INITIATE';
+}
+
+function drawPomo() {
+  var m = Math.floor(db.pomoState.time / 60);
+  var s = db.pomoState.time % 60;
+  var el = document.getElementById('pomoTime');
+  if(el) el.textContent = pad(m) + ':' + pad(s);
+}
+
+function runPomo() {
+  var go = document.getElementById('pomoGo');
+  if(db.pomoState.running) {
+    clearInterval(db.pomoState.interval);
+    db.pomoState.running = false;
+    if(go) go.textContent = 'INITIATE';
+  } else {
+    db.pomoState.running = true;
+    if(go) go.textContent = 'PAUSE';
+    db.pomoState.interval = setInterval(function() {
+      db.pomoState.time--;
+      if(db.pomoState.time <= 0) {
+        clearInterval(db.pomoState.interval);
+        db.pomoState.running = false;
+        db.pomoState.time = db.pomoState.mode * 60;
+        if(go) go.textContent = 'INITIATE';
+        finishPomo();
+      }
+      drawPomo();
+    }, 1000);
+  }
+}
+
+function resetPomo() {
+  clearInterval(db.pomoState.interval);
+  db.pomoState.running = false;
+  db.pomoState.time = db.pomoState.mode * 60;
+  drawPomo();
+  var go = document.getElementById('pomoGo');
+  if(go) go.textContent = 'INITIATE';
+}
+
+function finishPomo() {
+  db.pomo.sessions++;
+  db.pomo.hours += db.pomoState.mode / 60;
+  var today = new Date().toDateString();
+  if(db.pomo.lastDate !== today) { db.pomo.today = 0; db.pomo.lastDate = today; }
+  db.pomo.today += db.pomoState.mode / 60;
+  db.bossProgress += db.pomoState.mode / 60;
+  addXp(25);
+  addKill();
+  toast('Session complete! +25 XP');
+  saveDb();
+  drawFocusPg();
+}
+
+function drawFocusPg() {
+  var el;
+  el = document.getElementById('pomoSess'); if(el) el.textContent = db.pomo.sessions;
+  el = document.getElementById('pomoHrs'); if(el) el.textContent = Math.floor(db.pomo.hours * 10) / 10;
+  el = document.getElementById('pomoDay'); if(el) el.textContent = Math.floor(db.pomo.today * 10) / 10;
+  var bossPct = Math.max(0, 100 - (db.bossProgress / 20 * 100));
+  el = document.getElementById('bossBar'); if(el) el.style.width = bossPct + '%';
+  el = document.getElementById('bossTxt'); if(el) el.textContent = Math.floor(db.bossProgress * 10) / 10 + 'h / 20h';
+}
+
+function lunaSend() {
+  var input = document.getElementById('lunaIn');
+  if(!input) return;
+  var text = input.value.trim();
+  if(!text) return;
+  lunaMsg(text, true);
+  input.value = '';
+  var lower = text.toLowerCase();
+  var response = lunaMap.default;
+  for(var key in lunaMap) { if(lower.indexOf(key) !== -1) { response = lunaMap[key]; break; } }
+  setTimeout(function() { lunaMsg(response, false); }, 600);
+}
+
+function lunaQuick(topic) {
+  lunaMsg(topic, true);
+  var key = topic.toLowerCase();
+  var response = lunaMap[key] || lunaMap.default;
+  setTimeout(function() { lunaMsg(response, false); }, 600);
+}
+
+function lunaMsg(text, me) {
+  var box = document.getElementById('chatBox');
+  if(!box) return;
+  var div = document.createElement('div');
+  div.className = 'chat-bubble ' + (me ? 'me' : 'ai');
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function lunaReset() {
+  var box = document.getElementById('chatBox');
+  if(box) box.innerHTML = '<div class="chat-bubble ai">New session initiated. How may I assist you?</div>';
+}
+
+function drawBooks() {
+  var list = document.getElementById('bkList');
+  var empty = document.getElementById('bkVoid');
+  if(!list || !empty) return;
+  list.innerHTML = '';
+  if(db.books.length === 0) {
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    var totalHours = 0;
+    for(var i = 0; i < db.books.length; i++) {
+      var b = db.books[i];
+      totalHours += parseFloat(b.hours) || 0;
+      var pct = b.total > 0 ? Math.round(b.read / b.total * 100) : 0;
+      var colors = {Fiction: '#5D8AE8', 'Non-Fiction': '#9B7EBD', History: '#C4A35A', Science: '#7BA88B', Finance: '#E85D5D'};
+      var color = colors[b.genre] || '#8A8A9E';
+      var div = document.createElement('div');
+      div.className = 'book-row';
+      div.innerHTML = '<div class="book-thumb" style="background:' + color + '15">📚</div><div class="book-deets"><div class="bt">' + esc(b.title) + '</div><div class="bm">' + esc(b.genre) + ' • ' + b.hours + 'h • ' + b.read + '/' + b.total + ' pp</div><div class="book-track"><div class="fill" style="width:' + pct + '%;background:' + color + '"></div></div></div>';
+      list.appendChild(div);
+    }
+    var level = 'Casual Reader';
+    if(db.books.length >= 3) level = 'Bookworm';
+    if(db.books.length >= 6) level = 'Scholar';
+    if(db.books.length >= 10) level = 'Sage';
+    if(totalHours >= 50) level = 'Master Reader';
+    el = document.getElementById('rLevel');
+    if(el) el.textContent = level;
+  }
+}
+
+function addBk() {
+  var title = document.getElementById('bkTitle').value.trim();
+  var total = parseInt(document.getElementById('bkPages').value, 10) || 0;
+  var read = parseInt(document.getElementById('bkRead').value, 10) || 0;
+  var hours = parseFloat(document.getElementById('bkHours').value) || 0;
+  var genre = document.getElementById('bkGenre').value.trim() || 'Non-Fiction';
+  if(!title) return;
+  db.books.push({title: title, total: total, read: read, genre: genre, hours: hours});
+  document.getElementById('bkTitle').value = '';
+  document.getElementById('bkPages').value = '';
+  document.getElementById('bkRead').value = '';
+  document.getElementById('bkHours').value = '';
+  document.getElementById('bkGenre').value = '';
+  saveDb();
+  drawBooks();
+}
+
+function drawLangs() {
+  var list = document.getElementById('langList');
+  var empty = document.getElementById('langVoid');
+  if(!list || !empty) return;
+  list.innerHTML = '';
+  if(db.languages.length === 0) {
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    for(var i = 0; i < db.languages.length; i++) {
+      var l = db.languages[i];
+      var div = document.createElement('div');
+      div.className = 'chk-row';
+      div.innerHTML = '<div class="chk-txt">' + esc(l.lang) + ' — ' + esc(l.level) + '</div>';
+      list.appendChild(div);
+    }
+  }
+}
+
+function addLang() {
+  var name = document.getElementById('langName').value.trim();
+  var level = document.getElementById('langLvl').value.trim();
+  if(!name) return;
+  db.languages.push({lang: name, level: level || 'Beginner'});
+  document.getElementById('langName').value = '';
+  document.getElementById('langLvl').value = '';
+  saveDb();
+  drawLangs();
+}
+
+function drawCa() {
+  var list = document.getElementById('caList');
+  if(!list) return;
+  list.innerHTML = '';
+  for(var i = 0; i < db.caSubjects.length; i++) {
+    var sub = db.caSubjects[i];
+    var done = 0;
+    for(var j = 0; j < sub.tasks.length; j++) if(sub.tasks[j].done) done++;
+    var pct = sub.tasks.length > 0 ? Math.round(done / sub.tasks.length * 100) : 0;
+    var div = document.createElement('div');
+    div.className = 'glass';
+    div.style.margin = '0 0 10px';
+    var html = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="font-size:20px">' + sub.icon + '</div><div style="font-weight:700;font-size:13px">' + esc(sub.name) + '</div><div style="margin-left:auto;font-family:'Courier New',monospace;font-size:11px;color:#C4A35A">' + pct + '%</div></div>';
+    html += '<div class="skill-track" style="margin-bottom:8px"><div class="fill" style="width:' + pct + '%;background:#C4A35A"></div></div>';
+    for(var j = 0; j < sub.tasks.length; j++) {
+      var t = sub.tasks[j];
+      html += '<div class="chk-row"><div class="chk-box ' + (t.done ? 'yes' : '') + '" onclick="toggleCa(' + i + ',' + j + ')">' + (t.done ? '✓' : '') + '</div><div class="chk-txt ' + (t.done ? 'yes' : '') + '">' + esc(t.text) + '</div><div class="chk-reward">+' + t.xp + ' XP</div></div>';
+    }
+    div.innerHTML = html;
+    list.appendChild(div);
+  }
+}
+
+function toggleCa(si, ti) {
+  var t = db.caSubjects[si].tasks[ti];
+  if(!t) return;
+  t.done = !t.done;
+  if(t.done) { addXp(t.xp); addKill(); db.stats.intel += 2; xpPop('Intellect +2'); }
+  saveDb();
+  drawCa();
+}
+
+function addCaSub() {
+  var name = prompt('Subject name:');
+  if(!name) return;
+  db.caSubjects.push({name: name, icon: '📝', tasks: []});
+  saveDb();
+  drawCa();
+}
+
+function drawMods() {
+  var list = document.getElementById('modList');
+  var empty = document.getElementById('modVoid');
+  if(!list || !empty) return;
+  list.innerHTML = '';
+  if(db.skillModules.length === 0) {
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    for(var i = 0; i < db.skillModules.length; i++) {
+      var mod = db.skillModules[i];
+      var done = 0;
+      for(var j = 0; j < mod.topics.length; j++) if(mod.topics[j].done) done++;
+      var pct = mod.topics.length > 0 ? Math.round(done / mod.topics.length * 100) : 0;
+      var div = document.createElement('div');
+      div.className = 'glass';
+      div.style.margin = '0 0 10px';
+      var html = '<div style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc(mod.name) + '</div>';
+      html += '<div class="skill-track" style="margin-bottom:8px"><div class="fill" style="width:' + pct + '%;background:#C4A35A"></div></div>';
+      for(var j = 0; j < mod.topics.length; j++) {
+        var t = mod.topics[j];
+        html += '<div class="chk-row"><div class="chk-box ' + (t.done ? 'yes' : '') + '" onclick="toggleMod(' + i + ',' + j + ')">' + (t.done ? '✓' : '') + '</div><div class="chk-txt ' + (t.done ? 'yes' : '') + '">' + esc(t.name) + '</div></div>';
+      }
+      div.innerHTML = html;
+      list.appendChild(div);
+    }
+  }
+}
+
+function toggleMod(mi, ti) {
+  var t = db.skillModules[mi].topics[ti];
+  if(!t) return;
+  t.done = !t.done;
+  if(t.done) { addXp(20); addKill(); db.stats.craft += 1; xpPop('Craft +1'); }
+  saveDb();
+  drawMods();
+}
+
+function addModTopic() {
+  var div = document.createElement('input');
+  div.className = 'inp';
+  div.placeholder = 'Topic name';
+  var container = document.getElementById('modTopics');
+  if(container) container.appendChild(div);
+}
+
+function createMod() {
+  var name = document.getElementById('modName').value.trim();
+  if(!name) return;
+  var topics = [];
+  var container = document.getElementById('modTopics');
+  if(container) {
+    var inputs = container.querySelectorAll('input');
+    for(var i = 0; i < inputs.length; i++) {
+      var val = inputs[i].value.trim();
+      if(val) topics.push({name: val, done: false});
+    }
+  }
+  db.skillModules.push({name: name, topics: topics});
+  document.getElementById('modName').value = '';
+  var c = document.getElementById('modTopics');
+  if(c) c.innerHTML = '';
+  saveDb();
+  drawMods();
+}
+
+function toggleStep() {
+  var btn = document.getElementById('stepBtn');
+  if(db.stepState.active) {
+    db.stepState.active = false;
+    window.removeEventListener('devicemotion', onMotion);
+    if(btn) btn.textContent = 'Activate Sensor';
+    toast('Step sensor deactivated');
+  } else {
+    db.stepState.active = true;
+    window.addEventListener('devicemotion', onMotion);
+    if(btn) btn.textContent = 'Stop Sensor';
+    toast('Step sensor active. Walk!');
+  }
+}
+
+function onMotion(e) {
+  var acc = e.accelerationIncludingGravity;
+  if(!acc) return;
+  var mag = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
+  if(db.stepState.lastAcc && Math.abs(mag - db.stepState.lastAcc) > 2.5) {
+    db.stepCount++;
+    db.stepState.lastAcc = mag;
+    var el;
+    el = document.getElementById('stepNum'); if(el) el.textContent = db.stepCount;
+    el = document.getElementById('stepGoal'); if(el) el.textContent = db.stepCount + '/3000';
+    el = document.getElementById('stepRing'); if(el) el.textContent = Math.min(3, Math.floor(db.stepCount / 1000)) + '/3';
+    el = document.getElementById('hSteps'); if(el) el.textContent = db.stepCount;
+    if(db.stepCount % 1000 === 0) { addXp(50); toast('Step milestone! +50 XP'); }
+    saveDb();
+  } else { db.stepState.lastAcc = mag; }
+}
+
+function drawWater() {
+  var grid = document.getElementById('waterGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  for(var i = 0; i < db.waterGoal; i++) {
+    var btn = document.createElement('button');
+    btn.className = 'water-cell' + (i < db.waterCount ? ' yes' : '');
+    btn.innerHTML = i < db.waterCount ? '💧' : '🔥';
+    btn.onclick = (function(idx) { return function() { tapWater(idx); }; })(i);
+    grid.appendChild(btn);
+  }
+  var el;
+  el = document.getElementById('wgCount'); if(el) el.textContent = db.waterCount;
+  el = document.getElementById('wgGoal'); if(el) el.textContent = db.waterGoal;
+  el = document.getElementById('wgDisplay'); if(el) el.textContent = db.waterGoal;
+}
+
+function tapWater(idx) {
+  if(idx < db.waterCount) { db.waterCount = idx; }
+  else { db.waterCount = idx + 1; addXp(5); db.stats.physical += 1; xpPop('Physical +1'); }
+  saveDb();
+  drawWater();
+}
+
+function setWg() {
+  var val = parseInt(document.getElementById('wgIn').value, 10);
+  if(val > 0) { db.waterGoal = val; saveDb(); drawWater(); }
+}
+
+function drawMeals() {
+  var list = document.getElementById('mealList');
+  var empty = document.getElementById('mealVoid');
+  if(!list || !empty) return;
+  list.innerHTML = '';
+  var totalCal = 0, totalPro = 0;
+  if(db.nutrition.length === 0) {
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    for(var i = 0; i < db.nutrition.length; i++) {
+      var m = db.nutrition[i];
+      totalCal += parseInt(m.cal, 10) || 0;
+      totalPro += parseInt(m.pro, 10) || 0;
+      var div = document.createElement('div');
+      div.className = 'chk-row';
+      div.innerHTML = '<div class="chk-txt">' + esc(m.meal) + '</div><div class="chk-reward">' + m.cal + 'cal / ' + m.pro + 'g</div>';
+      list.appendChild(div);
+    }
+  }
+  var el;
+  el = document.getElementById('nCal'); if(el) el.textContent = totalCal;
+  el = document.getElementById('nPro'); if(el) el.textContent = totalPro;
+  el = document.getElementById('nMeals'); if(el) el.textContent = db.nutrition.length;
+}
+
+function addMeal() {
+  var name = document.getElementById('mName').value.trim();
+  var cal = document.getElementById('mCal').value;
+  var pro = document.getElementById('mPro').value;
+  if(!name) return;
+  db.nutrition.push({meal: name, cal: cal || 0, pro: pro || 0, date: new Date().toDateString()});
+  document.getElementById('mName').value = '';
+  document.getElementById('mCal').value = '';
+  document.getElementById('mPro').value = '';
+  saveDb();
+  drawMeals();
+}
+
+function drawSkin() {
+  var am = document.getElementById('skinAm');
+  var pm = document.getElementById('skinPm');
+  if(!am || !pm) return;
+  am.innerHTML = '';
+  pm.innerHTML = '';
+  for(var i = 0; i < db.skincare.length; i++) {
+    var s = db.skincare[i];
+    var btn = document.createElement('button');
+    btn.className = 'skin-chip' + (s.done ? ' yes' : '');
+    btn.innerHTML = '<div class="ic">' + s.icon + '</div><div class="nm">' + esc(s.name) + '</div>';
+    btn.onclick = (function(idx) { return function() { tapSkin(idx); }; })(i);
+    if(s.time === 'am') am.appendChild(btn);
+    else pm.appendChild(btn);
+  }
+}
+
+function tapSkin(idx) {
+  if(!db.skincare[idx]) return;
+  db.skincare[idx].done = !db.skincare[idx].done;
+  if(db.skincare[idx].done) { addXp(5); db.stats.physical += 1; xpPop('Physical +1'); }
+  saveDb();
+  drawSkin();
+}
+
+function addSkin() {
+  var name = document.getElementById('skinIn').value.trim();
+  var time = document.getElementById('skinT').value;
+  if(!name) return;
+  db.skincare.push({name: name, icon: '🧴', time: time, done: false});
+  document.getElementById('skinIn').value = '';
+  saveDb();
+  drawSkin();
+}
+
+function drawWo() {
+  var list = document.getElementById('woList');
+  if(!list) return;
+  list.innerHTML = '';
+  for(var i = 0; i < db.workouts.length; i++) {
+    var w = db.workouts[i];
+    var div = document.createElement('div');
+    div.className = 'chk-row';
+    div.innerHTML = '<div class="chk-txt">' + w.name + '</div><div style="display:flex;gap:6px;align-items:center"><button class="btn btn-sm" onclick="logWo(' + i + ')">+1</button><span style="font-family:'Courier New',monospace;font-size:12px;color:#C4A35A">' + (w.reps || w.secs || 0) + '</span></div>';
+    list.appendChild(div);
+  }
+}
+
+function logWo(idx) {
+  if(!db.workouts[idx]) return;
+  if(db.workouts[idx].name === 'Plank') db.workouts[idx].secs += 30;
+  else db.workouts[idx].reps += 1;
+  addXp(10);
+  db.stats.physical += 2;
+  xpPop('Physical +2');
+  saveDb();
+  drawWo();
+}
+
+function drawTg() {
+  var list = document.getElementById('tgList');
+  if(!list) return;
+  list.innerHTML = '';
+  for(var i = 0; i < db.skills.length; i++) {
+    var s = db.skills[i];
+    var xpNeed = s.level * 100;
+    var div = document.createElement('div');
+    div.className = 'skill-block glass';
+    div.style.margin = '0 0 10px';
+    div.innerHTML = '<div class="skill-top"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">' + s.icon + '</span><span class="nm">' + esc(s.name) + '</span></div><span class="lv">LVL ' + s.level + '</span></div><div class="skill-track"><div class="fill" style="width:' + Math.min(100, s.xp / xpNeed * 100) + '%"></div></div><button class="btn btn-sm" onclick="trainSkill(' + i + ')">+1 Train</button>';
+    list.appendChild(div);
+  }
+}
+
+function trainSkill(idx) {
+  var s = db.skills[idx];
+  if(!s) return;
+  s.xp += 25;
+  var need = s.level * 100;
+  if(s.xp >= need) {
+    s.xp -= need;
+    s.level++;
+    toast(s.name + ' leveled up to ' + s.level + '!');
+  }
+  addXp(15);
+  db.stats.core += 1;
+  xpPop('Core +1');
+  saveDb();
+  drawTg();
+}
+
+function addSkill() {
+  var name = document.getElementById('tgIn').value.trim();
+  if(!name) return;
+  db.skills.push({name: name, level: 1, xp: 0, icon: '💪'});
+  document.getElementById('tgIn').value = '';
+  saveDb();
+  drawTg();
+}
+
+function showConv(field) {
+  var texts = {
+    'Accounting': 'Accounting is the language of business. Every AI system needs financial literacy.',
+    'AI/ML': 'AI/ML is the future of every industry. Your accounting mind will build better models.',
+    'History': 'History reveals patterns. Markets, politics, and technology all echo the past.',
+    'Languages': 'Languages are operating systems for the mind. Multilingualism is polymath fuel.'
+  };
+  var el = document.getElementById('convTxt');
+  if(el) el.textContent = texts[field] || '';
+}
+
+function drawCv() {
+  var list = document.getElementById('cvList');
+  var empty = document.getElementById('cvVoid');
+  if(!list || !empty) return;
+  list.innerHTML = '';
+  if(db.convergence.length === 0) {
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    for(var i = 0; i < db.convergence.length; i++) {
+      var c = db.convergence[i];
+      var div = document.createElement('div');
+      div.className = 'chk-row';
+      div.innerHTML = '<div class="chk-txt"><div style="font-size:10px;color:#5A5A6E;margin-bottom:2px">' + c.date + '</div>' + esc(c.text) + '</div>';
+      list.appendChild(div);
+    }
+  }
+}
+
+function addConv() {
+  var text = document.getElementById('cvIn').value.trim();
+  if(!text) return;
+  db.convergence.unshift({text: text, date: new Date().toLocaleDateString()});
+  document.getElementById('cvIn').value = '';
+  addXp(30);
+  db.stats.intel += 2;
+  xpPop('Intellect +2');
+  saveDb();
+  drawCv();
+}
+
+function encodeSub() {
+  var text = document.getElementById('subIn').value.trim() || 'I AM UNSTOPPABLE';
+  var el = document.getElementById('subBox');
+  if(el) el.textContent = text.toUpperCase();
+}
+
+function drawDr() {
+  var list = document.getElementById('drList');
+  var empty = document.getElementById('drVoid');
+  if(!list || !empty) return;
+  list.innerHTML = '';
+  if(db.dreams.length === 0) {
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    for(var i = 0; i < db.dreams.length; i++) {
+      var d = db.dreams[i];
+      var div = document.createElement('div');
+      div.className = 'chk-row';
+      div.innerHTML = '<div class="chk-txt"><div style="font-size:10px;color:#5A5A6E;margin-bottom:2px">' + d.date + '</div>' + esc(d.text) + '</div>';
+      list.appendChild(div);
+    }
+  }
+}
+
+function addDream() {
+  var text = document.getElementById('drIn').value.trim();
+  if(!text) return;
+  db.dreams.unshift({text: text, date: new Date().toLocaleDateString()});
+  document.getElementById('drIn').value = '';
+  addXp(15);
+  db.stats.spiritual += 1;
+  xpPop('Spiritual +1');
+  saveDb();
+  drawDr();
+}
+
+function drawRef() {
+  var list = document.getElementById('refList');
+  var empty = document.getElementById('refVoid');
+  if(!list || !empty) return;
+  list.innerHTML = '';
+  if(db.reflections.length === 0) {
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    for(var i = 0; i < db.reflections.length; i++) {
+      var r = db.reflections[i];
+      var div = document.createElement('div');
+      div.className = 'chk-row';
+      div.innerHTML = '<div class="chk-txt"><div style="font-size:10px;color:#5A5A6E;margin-bottom:2px">' + r.date + ' — ' + esc(r.prompt) + '</div>' + esc(r.text) + '</div>';
+      list.appendChild(div);
+    }
+  }
+}
+
+function saveRef() {
+  var text = document.getElementById('refIn').value.trim();
+  if(!text) return;
+  var prompt = document.getElementById('refPrompt').textContent;
+  db.reflections.unshift({text: text, prompt: prompt, date: new Date().toLocaleDateString()});
+  document.getElementById('refIn').value = '';
+  addXp(20);
+  db.stats.psyche += 2;
+  xpPop('Psyche +2');
+  saveDb();
+  drawRef();
+}
+
+function newRef() {
+  var idx = Math.floor(Math.random() * refPrompts.length);
+  var el = document.getElementById('refPrompt');
+  if(el) el.textContent = refPrompts[idx];
+}
+
+function drawMq() {
+  var list = document.getElementById('mqList');
+  if(!list) return;
+  list.innerHTML = '';
+  for(var i = 0; i < db.mainQuests.length; i++) {
+    var q = db.mainQuests[i];
+    var div = document.createElement('div');
+    div.className = 'chk-row';
+    div.innerHTML = '<div class="chk-box ' + (q.done ? 'yes' : '') + '" onclick="toggleMq(' + i + ')">' + (q.done ? '✓' : '') + '</div><div class="chk-txt ' + (q.done ? 'yes' : '') + '">' + esc(q.name) + '</div>';
+    list.appendChild(div);
+  }
+}
+
+function toggleMq(idx) {
+  if(!db.mainQuests[idx]) return;
+  db.mainQuests[idx].done = !db.mainQuests[idx].done;
+  if(db.mainQuests[idx].done) { addXp(200); addKill(); toast('Main Quest Complete! +200 XP'); }
+  saveDb();
+  drawMq();
+}
+
+function drawBd() {
+  var grid = document.getElementById('bdWall');
+  if(!grid) return;
+  grid.innerHTML = '';
+  var badges = [
+    {name: 'Early Bird', icon: '🌞', on: true},
+    {name: 'CA Foundation', icon: '🎓', on: true},
+    {name: 'Focus Master', icon: '🎯', on: false},
+    {name: 'Bookworm', icon: '📚', on: false},
+    {name: 'Hydration Hero', icon: '💧', on: false},
+    {name: 'Step Crusher', icon: '👟', on: false},
+    {name: 'Discipline King', icon: '💪', on: false},
+    {name: "Luna's Friend", icon: '🌙', on: false},
+    {name: 'Polymath', icon: '⭐', on: false}
+  ];
+  for(var i = 0; i < badges.length; i++) {
+    var b = badges[i];
+    var div = document.createElement('div');
+    div.className = 'badge-cell' + (b.on ? ' on' : '');
+    div.innerHTML = '<div class="ic">' + b.icon + '</div><div class="nm">' + esc(b.name) + '</div>';
+    grid.appendChild(div);
+  }
+}
+
+function drawStr() {
+  var el = document.getElementById('strNum');
+  if(el) el.textContent = db.streak;
+}
+
+function drawQb() {
+  var list = document.getElementById('qbList');
+  var empty = document.getElementById('qbVoid');
+  if(!list || !empty) return;
+  list.innerHTML = '';
+  if(db.quests.length === 0) {
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    for(var i = 0; i < db.quests.length; i++) {
+      var q = db.quests[i];
+      var div = document.createElement('div');
+      div.className = 'quest-block r-' + q.rank.toLowerCase();
+      div.style.margin = '0 0 8px';
+      div.innerHTML = '<div class="q-nm">' + esc(q.name) + '</div><div class="q-rk">Rank ' + q.rank + '</div><div class="q-xp">+' + q.xp + ' XP</div><button class="btn btn-sm" style="margin-top:8px" onclick="finishQuest(' + i + ')">Complete</button>';
+      list.appendChild(div);
+    }
+  }
+}
+
+function postQuest() {
+  var name = document.getElementById('qbIn').value.trim();
+  var rank = document.getElementById('qbRank').value;
+  var xp = parseInt(document.getElementById('qbXp').value, 10) || 50;
+  if(!name) return;
+  db.quests.push({name: name, rank: rank, xp: xp});
+  document.getElementById('qbIn').value = '';
+  document.getElementById('qbXp').value = '';
+  saveDb();
+  drawQb();
+}
+
+function finishQuest(idx) {
+  var q = db.quests[idx];
+  if(!q) return;
+  addXp(q.xp);
+  addKill();
+  db.quests.splice(idx, 1);
+  xpPop('Quest Complete! Rank ' + q.rank);
+  saveDb();
+  drawQb();
+}
+
+function toast(msg) {
+  var t = document.getElementById('toastMsg');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+function xpPop(msg) {
+  var pop = document.getElementById('xpPop');
+  if(!pop) return;
+  var txt = document.getElementById('xpPopTxt');
+  if(txt) txt.textContent = msg;
+  pop.classList.add('on');
+  setTimeout(function() { pop.classList.remove('on'); }, 1500);
+}
+
+function setupGhost() {
+  var tapCount = 0;
+  var tapTimer = null;
+  var header = document.getElementById('topBar');
+  if(!header) return;
+  header.addEventListener('click', function() {
+    tapCount++;
+    if(tapCount >= 3) {
+      var ghost = document.getElementById('ghostLayer');
+      if(ghost) ghost.classList.add('on');
+      tapCount = 0;
+    }
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(function() { tapCount = 0; }, 500);
+  });
+}
+
+function closeGhost() {
+  var ghost = document.getElementById('ghostLayer');
+  if(ghost) ghost.classList.remove('on');
+}
+
+function calcPress(key) {
+  if(key === 'C') { db.calc = ''; }
+  else if(key === 'B') { db.calc = db.calc.slice(0, -1); }
+  else if(key === '=') { try { db.calc = eval(db.calc) + ''; } catch(e) { db.calc = 'Error'; } }
+  else { db.calc += key; }
+  var el = document.getElementById('calcScreen');
+  if(el) el.textContent = db.calc || '0';
+}
+
+function setupMic() {
+  var btn = document.getElementById('micOrb');
+  if(!btn) return;
+  if(!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) btn.style.display = 'none';
+}
+
+function toggleMic() {
+  var btn = document.getElementById('micOrb');
+  if(!btn) return;
+  if(db.voiceActive) {
+    db.voiceActive = false;
+    btn.classList.remove('listening');
+    if(window.recognition) window.recognition.stop();
+  } else {
+    db.voiceActive = true;
+    btn.classList.add('listening');
+    startMic();
+  }
+}
+
+function startMic() {
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition) return;
+  window.recognition = new SpeechRecognition();
+  window.recognition.continuous = false;
+  window.recognition.interimResults = false;
+  window.recognition.onresult = function(e) {
+    var cmd = e.results[0][0].transcript.toLowerCase();
+    if(cmd.indexOf('focus') !== -1) navTo('Focus');
+    else if(cmd.indexOf('bio') !== -1) navTo('Bio');
+    else if(cmd.indexOf('status') !== -1) toast('Level ' + db.level + ' | HP ' + Math.floor(db.hp) + ' | XP ' + db.xp);
+    else if(cmd.indexOf('ghost') !== -1) { var g = document.getElementById('ghostLayer'); if(g) g.classList.add('on'); }
+    else toast('Command: "' + cmd + '"');
+    toggleMic();
+  };
+  window.recognition.onerror = function() { toggleMic(); };
+  window.recognition.start();
+}
+
+function drawAll() {
+  drawHome();
+  drawSq();
+  drawFocusPg();
+  drawBooks();
+  drawLangs();
+  drawCa();
+  drawMods();
+  drawMeals();
+  drawSkin();
+  drawWo();
+  drawTg();
+  drawCv();
+  drawDr();
+  drawRef();
+  drawMq();
+  drawBd();
+  drawStr();
+  drawQb();
+  drawWater();
+}
+
+function esc(text) {
+  var div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+window.onload = boot;
+</script>
+</body>
+</html>
